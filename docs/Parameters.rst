@@ -1,93 +1,131 @@
 Installation and User Guide
-=============================================
+===========================
 
-Use the following command to install the package:
+Installation
+------------
 
-.. code-block:: python
-   
+Core package (Python 3.9+):
+
+.. code-block:: bash
+
    pip install dominance-analysis
-   
-The ``dominance-analysis`` pakage can then be invoked through the below code.
+
+With optional feature groups:
+
+.. code-block:: bash
+
+   pip install "dominance-analysis[cli]"        # Command-line tool (`dominance`)
+   pip install "dominance-analysis[shap]"       # SHAP comparison utilities
+   pip install "dominance-analysis[dashboard]"  # Streamlit interactive dashboard
+   pip install "dominance-analysis[ml]"         # All ML extras (shap, plotly, streamlit, click)
+   pip install "dominance-analysis[all]"        # Everything including Jupyter
+
+Quick Start (v2)
+----------------
 
 .. code-block:: python
-   
-   dominance_classification=Dominance(data=df_data,target='Target',objective=0,pseudo_r2="mcfadden",data_format=0)
-   
-The overall R-square of the complete model will be displayed as an output.
 
-Parameters   
---------------------------------------------
+   from dominance_analysis import Dominance, TaskType, PseudoR2Type, DataFormat
 
-The descriptions of the parameters to be passed to the Dominance class are provided below.
+   # Regression (raw DataFrame)
+   dom_reg = Dominance(
+       data=df,
+       target="price",
+       objective=TaskType.REGRESSION,
+       n_jobs=-1,
+   )
+   stats = dom_reg.dominance_stats()
+   print(stats)
 
--  ``data`` 
-   -  Complete Dataset, should be a Pandas DataFrame
--  ``target`` 
-   -  Name of the target variable, it should be present in passed dataset.
--  ``top_k`` 
-   -  No. of features to choose from all available features. By default, the package will run for top 15 features.
--  ``objective`` 
-   -  It can take the values 0 or 1.
-     ``0`` for Classification 
-     
-     ``1`` for Regression
-     
-     By default, the package will run for Regression.
--  ``pseudo_r2`` 
-   -  It can take one of the Pseudo R-Squared measures - ``mcfadden``, ``nagelkerke`` , ``cox_and_snell`` or ``estrella``, where default = ``mcfadden``. It is not needed in the case of regression models (i.e. ``objective`` = ``1`` ).
--  ``data_format`` 
-   -  It can take the values 0, 1 or 2.
-     
-     ``0`` when raw data is being passed,
-     
-     ``1`` when correlation matrix (correlation of predictors with target variable) is being passed,
-     
-     ``2`` when covariance matrix (covariance of predictors with target variable) is being passed. 
-     
-     By default, the package will run for raw data (i.e. ``data_format`` = ``0``). This parameter is not needed in case of Classification models.
+   # Classification (logistic regression)
+   dom_clf = Dominance(
+       data=df_clf,
+       target="outcome",
+       objective=TaskType.CLASSIFICATION,
+       pseudo_r2=PseudoR2Type.MCFADDEN,
+       n_jobs=-1,
+   )
+   print(dom_clf.dominance_stats())
 
-**Note:** While passing a Covariance / Correlation matrix to ``dominance-analysis`` , it is advisable to pass the matrix of a dataset having 15 or lesser predictor variables.
+   # Correlation matrix (regression only)
+   dom_corr = Dominance(
+       data=corr_df,
+       target="price",
+       objective=TaskType.REGRESSION,
+       data_format=DataFormat.CORRELATION,
+   )
+   print(dom_corr.dominance_stats())
 
-User Guide
---------------------------------------
+*(Legacy v1 raw integers/strings such as ``objective=0``, ``pseudo_r2="mcfadden"``, and ``data_format=1`` are still accepted.)*
 
-The package has the below functions that can be used for performing Dominance Analysis and coming up with visualizations that help understand the variable significance and dominance levels.
+Parameters (``Dominance``)
+--------------------------
 
-**class Dominance**
+- ``data`` (``pd.DataFrame``)
+  Input dataset (raw observations, correlation matrix, or covariance matrix).
+- ``target`` (``str``)
+  Name of the target column present in ``data``.
+- ``top_k`` (``int | None``, default ``None``)
+  Number of top predictors to analyze. Defaults to ``min(n_features, 15)``.
+- ``objective`` (``TaskType | int``, default ``TaskType.REGRESSION``)
+  ``TaskType.REGRESSION`` (``1``) or ``TaskType.CLASSIFICATION`` (``0``).
+- ``pseudo_r2`` (``PseudoR2Type | str``, default ``PseudoR2Type.MCFADDEN``)
+  Classification pseudo-R² measure: ``"mcfadden"``, ``"nagelkerke"``, ``"cox_and_snell"``, or ``"estrella"``.
+- ``data_format`` (``DataFormat | int``, default ``DataFormat.RAW``)
+  ``DataFormat.RAW`` (``0``), ``DataFormat.CORRELATION`` (``1``), or ``DataFormat.COVARIANCE`` (``2``). Correlation/covariance formats apply to regression only.
+- ``n_jobs`` (``int``, default ``1``)
+  Number of parallel worker processes (``-1`` uses available cores safely within memory limits).
+- ``verbose`` (``bool``, default ``True``)
+  Print progress, speed, ETA, and free RAM during execution.
+- ``config`` (``DominanceConfig | dict | None``, default ``None``)
+  Optional memory, batching, and progress configuration.
+- ``selection_strategy`` (``str``, default ``"univariate"``)
+  Feature pre-selection strategy when ``top_k < n_features``: ``"univariate"``, ``"random_forest"``, ``"lasso"``, ``"correlation"``, or ``"auto"``.
+- ``correlation_threshold`` (``float``, default ``0.85``)
+  Threshold used by the correlation-based selection strategy.
 
-.. list-table:: 
-   :widths: 50 50
+**Note:** Exhaustive dominance analysis fits :math:`2^p - 1` subset models. Keep ``top_k <= 15`` for interactive runs.
+
+Methods on ``Dominance`` (v2)
+-----------------------------
+
+.. list-table::
+   :widths: 40 60
    :header-rows: 1
 
-   * - Function
-     - Utility
-   * - ``incremental_rsquare()``
-     - The function will evaluate the Overall Average Incremental R-square contribution of the predictors to the R-square of the complete model.
-   * - ``plot_incremental_rsquare()``
-     - The function will plot the Incremental R-square contribution of the predictors in the form visulaizations like Bar Graph, Pie Chart and Waterfall chart.
+   * - Method
+     - Description
    * - ``dominance_stats()``
-     - The function will give the Dominance Statistics for each of the predictor variables.
-   * - ``dominance_level()``
-     - For each predictor variable, the function will clearly list out all the predictors that are dominated generally, conditionally and completely by it. 
+     - Returns a DataFrame with Interactional, Individual, Average Partial, Total Dominance, and Percentage Relative Importance.
    * - ``complete_model_rsquare()``
-     - The function will print the R-squared value of the complete model.
+     - Returns the R² (or pseudo-R²) of the full model using all predictors.
+   * - ``model_stats(columns=None)``
+     - Fits all :math:`2^p - 1` subset models and returns a mapping of subset keys to R² values.
+   * - ``Dominance_correlation(columns=None)``
+     - Computes all subset R² values directly from a correlation or covariance matrix.
+   * - ``incremental_rsquare()``
+     - Computes average incremental R² per predictor (v1-compatible return value and attributes).
+   * - ``predict_general_dominance()``
+     - Returns general dominance relationships ranked by total dominance.
+   * - ``predict_conditional_dominance()``
+     - Returns conditional dominance relationships across subset sizes.
+   * - ``predict_complete_dominance()``
+     - Returns complete dominance relationships across all subset comparisons.
+   * - ``dominance_level()``
+     - Returns a combined DataFrame of general, conditional, and complete dominance.
+   * - ``plot_incremental_rsquare()``
+     - Displays native Plotly Bar, Pie, and Waterfall charts and returns ``(bar_fig, pie_fig, waterfall_fig)``.
+   * - ``plot_waterfall_relative_importance(df)``
+     - Displays and returns a native Plotly Waterfall chart of percentage relative importance.
 
-**class Dominance_Datasets**
+Additional v2 Modules
+---------------------
 
-.. list-table:: 
-   :widths: 50 50
-   :header-rows: 1
-
-   * - Function
-     - Utility
-   * - ``get_breast_cancer()``
-     - The function will fetch the `UCI ML Breast Cancer Wisconsin (Diagnostic) dataset`_, in the form of a Pandas dataframe, to be able to use it for Dominance Analysis. The response variable in this case is continuos.
-   * - ``get_boston()``
-     - The function will fetch the `Boston Housing Dataset dataset`_, in the form of a Pandas dataframe, to be able to use it for Dominance Analysis. The response variable in this case is binary.
-
-
-You can find a more detailed information and examples regarding the package in the `Official Dominance Analysis Documentation`_.
-
-.. _UCI ML Breast Cancer Wisconsin (Diagnostic) dataset: https://goo.gl/U2Uwz2
-.. _Boston Housing Dataset dataset: https://www.cs.toronto.edu/~delve/data/boston/bostonDetail.html
-.. _Official Dominance Analysis Documentation: https://dominance-analysis.github.io/dominance-analysis/
+- **Scikit-learn integration** (``dominance_analysis.dominance_sklearn``):
+  ``DominanceSelector``, ``DominanceRegressor``, ``DominanceClassifier``.
+- **SHAP comparison** (``dominance_analysis.dominance_comparison``):
+  ``ComparisonWithSHAP``.
+- **Command-line interface** (``dominance_analysis.dominance_cli``):
+  Run ``dominance analyze --data data.csv --target y`` after installing with ``[cli]``.
+- **Streamlit dashboard** (``dominance_analysis.streamlit_app``):
+  Launch with ``streamlit run -m dominance_analysis.streamlit_app`` or ``streamlit run path/to/streamlit_app.py``.

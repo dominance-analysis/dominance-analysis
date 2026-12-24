@@ -101,3 +101,19 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# Build & lint caches
+dist/
+.ruff_cache/
+
+# Local large data archives / binary datasets
+*.zip
+*.parquet
+*.feather
+*.h5
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
