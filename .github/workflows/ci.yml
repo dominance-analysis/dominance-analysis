@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [master, v2.0]
+  pull_request:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and dev extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e "./dominance_analysis[cli,dev]"
+
+      - name: Lint with ruff
+        run: ruff check dominance_analysis/dominance_analysis/dominance_v2.py dominance_analysis/dominance_analysis/dominance_sklearn.py dominance_analysis/dominance_analysis/dominance_comparison.py dominance_analysis/dominance_analysis/dominance_cli.py dominance_analysis/dominance_analysis/streamlit_app.py dominance_analysis/dominance_analysis/__init__.py
+
+      - name: Smoke test (v2 default + v1 untouched + CLI)
+        run: |
+          python - <<'PY'
+          import numpy as np
+          import pandas as pd
+          import dominance_analysis as da
+          from dominance_analysis import Dominance, TaskType, DataFormat, PseudoR2Type
+          # Legacy dominance.py remains untouched in the repo (uses sklearn.datasets.load_boston removed in sklearn 1.2)
+          assert da.__version__ == "2.0.0"
+          assert Dominance.__module__ == "dominance_analysis.dominance_v2"
+
+          rng = np.random.default_rng(42)
+          X = rng.normal(size=(120, 4))
+          y_reg = 2.0 * X[:, 0] + 1.0 * X[:, 1] + 0.3 * X[:, 2] + rng.normal(scale=0.5, size=120)
+          df_reg = pd.DataFrame(X, columns=["a", "b", "c", "d"])
+          df_reg["y"] = y_reg
+
+          # Raw regression
+          dom_reg = Dominance(data=df_reg, target="y", objective=TaskType.REGRESSION, n_jobs=1, verbose=False)
+          stats_reg = dom_reg.dominance_stats()
+          assert len(stats_reg) == 4
+          inc = dom_reg.incremental_rsquare()
+          assert len(inc) == 4
+          lvl = dom_reg.dominance_level()
+          assert "Completely Dominating" in lvl.columns
+
+          # Correlation & covariance matrix formats
+          corr_df = df_reg.corr()
+          dom_corr = Dominance(data=corr_df, target="y", objective=TaskType.REGRESSION, data_format=DataFormat.CORRELATION, verbose=False)
+          stats_corr = dom_corr.dominance_stats()
+          assert np.allclose(stats_corr["Total Dominance"].sum(), dom_corr.complete_r_squared, atol=1e-6)
+
+          cov_df = df_reg.cov()
+          dom_cov = Dominance(data=cov_df, target="y", objective=TaskType.REGRESSION, data_format=DataFormat.COVARIANCE, verbose=False)
+          stats_cov = dom_cov.dominance_stats()
+          assert np.allclose(stats_cov["Total Dominance"].reindex(stats_corr.index), stats_corr["Total Dominance"], atol=1e-6)
+
+          # Classification
+          logits = 1.5 * X[:, 0] - 1.0 * X[:, 1] + 0.2 * X[:, 2]
+          probs = 1.0 / (1.0 + np.exp(-logits))
+          y_clf = (rng.uniform(size=120) < probs).astype(int)
+          df_clf = pd.DataFrame(X, columns=["a", "b", "c", "d"])
+          df_clf["y"] = y_clf
+          dom_clf = Dominance(data=df_clf, target="y", objective=TaskType.CLASSIFICATION, pseudo_r2=PseudoR2Type.MCFADDEN, n_jobs=1, verbose=False)
+          stats_clf = dom_clf.dominance_stats()
+          assert len(stats_clf) == 4
+
+          print("All CI smoke tests passed!")
+          PY
+          dominance --help > /dev/null
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Sphinx
+        run: pip install -r docs/requirements.txt
+      - name: Build Sphinx HTML docs
+        run: sphinx-build -b html docs docs/_build/html

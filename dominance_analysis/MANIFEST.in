@@ -1,1 +1,4 @@
-include data/*
+include README.md
+include LICENSE
+recursive-include dominance_analysis/data *
+global-exclude *.pyc *.pyo __pycache__ .DS_Store

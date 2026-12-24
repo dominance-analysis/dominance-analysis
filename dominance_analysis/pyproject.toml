@@ -1,0 +1,100 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dominance-analysis"
+version = "2.0.0"
+description = "Dominance Analysis for feature importance: parallelized core, scikit-learn integration, SHAP comparison, CLI, dashboard"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [
+    {name = "Sajan Kumar Bhagat", email = "bhagat.sajan0073@gmail.com"},
+    {name = "Kunjithapatham Sivakumar", email = "s.vibish@gmail.com"},
+    {name = "Shashank Shekhar", email = "quintshekhar@gmail.com"},
+    {name = "Bala Koteshwar Kolluri", email = "balakoteshwar@gmail.com"}
+]
+keywords = [
+    "dominance-analysis",
+    "feature-importance",
+    "feature-selection",
+    "relative-importance",
+    "scikit-learn",
+    "machine-learning",
+    "shap",
+    "explainability",
+    "interpretability",
+    "variable-importance",
+    "predictor-importance"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+
+dependencies = [
+    "numpy>=1.23.0,<3.0.0",
+    "pandas>=1.5.0,<3.0.0",
+    "scikit-learn>=1.3.0,<2.0.0",
+    "matplotlib>=3.7.0,<4.0.0",
+    "seaborn>=0.13.0,<1.0.0",
+    "statsmodels>=0.14.0,<1.0.0",
+    "plotly>=5.18.0,<6.0.0",
+    "bokeh>=3.3.0,<4.0.0",
+    "tqdm>=4.66.0,<5.0.0",
+    "scipy>=1.11.0,<2.0.0",
+    "psutil>=5.9.0"
+]
+
+[project.scripts]
+dominance = "dominance_analysis.dominance_cli:cli"
+
+[project.urls]
+Homepage = "https://github.com/dominance-analysis/dominance-analysis"
+Documentation = "https://dominance-analysis.readthedocs.io"
+Repository = "https://github.com/dominance-analysis/dominance-analysis"
+Issues = "https://github.com/dominance-analysis/dominance-analysis/issues"
+Changelog = "https://github.com/dominance-analysis/dominance-analysis/releases"
+
+[project.optional-dependencies]
+shap = ["shap>=0.42.0", "plotly>=5.18.0"]
+dashboard = ["streamlit>=1.28.0", "plotly>=5.18.0"]
+cli = ["click>=8.1.0"]
+ml = ["shap>=0.42.0", "plotly>=5.18.0", "streamlit>=1.28.0", "click>=8.1.0"]
+all = ["shap>=0.42.0", "plotly>=5.18.0", "streamlit>=1.28.0", "click>=8.1.0", "jupyter>=1.0.0"]
+dev = ["black>=23.10.0", "ruff>=0.1.0", "mypy>=1.5.0", "isort>=5.12.0", "pytest>=7.4.0", "pytest-cov>=4.1.0"]
+docs = ["sphinx>=7.2.0", "sphinx-rtd-theme>=1.3.0", "sphinx-autodoc-typehints>=1.25.0"]
+
+[tool.setuptools]
+packages = ["dominance_analysis"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+dominance_analysis = ["data/*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py39", "py310", "py311", "py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["dominance_analysis"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+ignore = ["BLE001"]
