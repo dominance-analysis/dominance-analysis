@@ -62,6 +62,26 @@ print(dom_corr.dominance_stats())
 from dominance_analysis.dominance import Dominance as LegacyDominance
 ```
 
+## Parameters (`Dominance`)
+
+Most users only need `data`, `target`, `objective`, and optionally `top_k` and `n_jobs=-1`:
+
+| Parameter | Default | Options / Notes |
+| :--- | :--- | :--- |
+| `data` | *(required)* | `pd.DataFrame` (raw rows, correlation matrix, or covariance matrix) |
+| `target` | *(required)* | Name of the target column inside `data` |
+| `top_k` | `None` | Number of top features to analyze; defaults to `min(n_features, 15)` |
+| `objective` | `TaskType.REGRESSION` | `TaskType.REGRESSION` (`1`) or `TaskType.CLASSIFICATION` (`0`) |
+| `pseudo_r2` | `PseudoR2Type.MCFADDEN` | `"mcfadden"`, `"nagelkerke"`, `"cox_and_snell"`, `"estrella"` *(classification only)* |
+| `data_format` | `DataFormat.RAW` | `DataFormat.RAW` (`0`), `CORRELATION` (`1`), or `COVARIANCE` (`2`) *(matrix modes: regression only)* |
+| `n_jobs` | `1` | Parallel worker processes (`-1` = auto-allocate safely within available RAM) |
+| `verbose` | `True` | Print progress, speed, ETA, and free RAM during execution |
+| `config` | `None` | Optional `DominanceConfig` or `dict` for custom memory, batching, and progress settings |
+| `selection_strategy` | `"univariate"` | Feature pre-selection when `top_k < n_features`: `"univariate"`, `"random_forest"`, `"lasso"`, `"correlation"`, `"auto"` |
+| `correlation_threshold` | `0.85` | Threshold used when `selection_strategy="correlation"` |
+
+Legacy v1 raw values (`objective=0/1`, `pseudo_r2="mcfadden"`, `data_format=0/1/2`) are still accepted.
+
 ## CLI
 
 ```bash

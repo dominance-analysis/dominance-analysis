@@ -490,17 +490,38 @@ class Dominance:
     """
     Dominance Analysis for determining relative importance of predictors.
 
+    Parameters
+    ----------
+    data : pd.DataFrame
+        Input dataset (raw observations, correlation matrix, or covariance matrix).
+    target : str
+        Name of the target column inside ``data``.
+    top_k : int | None, default=None
+        Number of top predictors to analyze. Defaults to ``min(n_features, 15)``.
+    objective : TaskType | int, default=TaskType.REGRESSION
+        ``TaskType.REGRESSION`` (``1``) or ``TaskType.CLASSIFICATION`` (``0``).
+    pseudo_r2 : PseudoR2Type | str, default=PseudoR2Type.MCFADDEN
+        Classification pseudo-R² metric: ``"mcfadden"``, ``"nagelkerke"``,
+        ``"cox_and_snell"``, or ``"estrella"`` (ignored for regression).
+    data_format : DataFormat | int, default=DataFormat.RAW
+        ``DataFormat.RAW`` (``0``), ``DataFormat.CORRELATION`` (``1``), or
+        ``DataFormat.COVARIANCE`` (``2``). Matrix formats apply to regression only.
+    n_jobs : int, default=1
+        Parallel worker processes (``-1`` = auto-allocate safely within free RAM).
+    verbose : bool, default=True
+        Print progress, speed, ETA, and free RAM during execution.
+    config : DominanceConfig | dict | None, default=None
+        Optional memory, batching, and progress configuration.
+    selection_strategy : str, default="univariate"
+        Pre-selection strategy when ``top_k < n_features``: ``"univariate"``,
+        ``"random_forest"``, ``"lasso"``, ``"correlation"``, or ``"auto"``.
+    correlation_threshold : float, default=0.85
+        Threshold used when ``selection_strategy="correlation"``.
+
     Attributes
     ----------
-    data            : pd.DataFrame — the input dataset
-    target          : str          — name of the target variable
-    top_k           : int          — number of top features to analyse
-    objective       : TaskType     — REGRESSION or CLASSIFICATION
-    pseudo_r2       : PseudoR2Type — pseudo-R² variant for classification
-    data_format     : DataFormat   — raw / correlation / covariance
-    n_jobs          : int          — parallel workers (-1 = all cores)
-    verbose         : bool         — show progress output
-    complete_r_squared : float     — R² of the full model (benchmark)
+    complete_r_squared : float
+        R² (or pseudo-R²) of the full model using all predictors.
 
     Examples
     --------
