@@ -1,19 +1,23 @@
 Introduction to Dominance Analysis
-=============================================
+==================================
 
-Dominance-Analysis is a Python library built for accurately determining the relative importance of interacting predictors in a statistical model. The variable's individual effect as well as its effect in the presence of other variables is accounted for in identifying its proportionate contribution to the model. 
+Dominance-Analysis is a Python library built for accurately determining the relative importance of interacting predictors in a statistical model. A variable's individual effect as well as its incremental effect in the presence of other variables is accounted for when identifying its proportionate contribution.
 
-The library can be used in combination with Principal Component Analysis (PCA) or Factor Analysis or any other feature reduction algorithm for getting accurate and intutive importance of predictors. The purpose of determining predictor importance in the context of Dominance Analysis is not model selection but rather uncovering the individual contributions of the predictors. 
+The purpose of Dominance Analysis is not model selection alone, but uncovering the relative contributions of predictors for key driver analysis, explainability, and marginal resource allocation models.
 
-The library can be used for key driver analysis or marginal resource allocation models and helps marketers answer many questions like 
+Typical questions it helps answer:
 
-- Which marketing touchpoints in a sales journey have the most impact on conversions.
-- Which subgroup prevalence differences in complex surveys are most important.
-- Which aspects of a service influence how likely a customer would recommend a company to others.
+- Which marketing touchpoints in a sales journey have the most impact on conversions?
+- Which subgroup prevalence differences in complex surveys are most important?
+- Which aspects of a service most strongly influence customer retention or recommendations?
 
-Package Features
-----------------------------------------------
-- Evaluates predictor importance when the analysis is either in the form of Ordinary Least Squares Regression or the Logistic Regression. 
-- Allows performing Dominance Analysis even in the cases where only the Covariance / Correlation matrix of the predictor variables is available.
-- Provides the user the flexibility to choose number of top predictors that they want to compute relative importance for.
-- Provides Complete, Conditional and General dominance analysis for models.
+What's Included in v2.0.0
+-------------------------
+
+- **Fast Parallel Core (``dominance_v2``)**: Parallelized subset model fitting with ``n_jobs``, pure-NumPy Newton-Raphson solver for binary logistic regression, memory-safe worker allocation, and OOM protection.
+- **Full Task & Format Support**: Ordinary Least Squares regression, binary and multiclass logistic regression (McFadden, Nagelkerke, Cox & Snell, Estrella pseudo-R²), plus raw tabular data, correlation matrices, and covariance matrices.
+- **Complete Dominance Analysis**: General, Conditional, and Complete dominance levels, incremental R², and modern native Plotly visualizations.
+- **Scikit-learn Integration**: ``DominanceSelector``, ``DominanceRegressor``, and ``DominanceClassifier`` compatible with pipelines and cross-validation.
+- **SHAP Comparison**: Compare dominance rankings with SHAP feature attributions using ``ComparisonWithSHAP``.
+- **CLI & Interactive Dashboard**: Run analyses from the terminal (``dominance``) or explore datasets interactively with the Streamlit web app.
+- **Backward Compatibility**: The original v1 implementation remains untouched at ``dominance_analysis.dominance``.
