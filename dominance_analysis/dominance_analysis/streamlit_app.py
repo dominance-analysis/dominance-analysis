@@ -41,6 +41,19 @@ except ImportError:
         st.error("dominance_analysis package or dominance_v2 not found. Install with: pip install dominance-analysis>=2.0.0")
 
 
+def _stretch_kwargs() -> dict:
+    """Return full-width kwargs compatible with both old and new Streamlit."""
+    parts = st.__version__.split(".")[:2]
+    try:
+        major, minor = int(parts[0]), int(parts[1])
+    except (IndexError, ValueError):
+        return {"use_container_width": True}
+    return {"width": "stretch"} if (major, minor) >= (1, 50) else {"use_container_width": True}
+
+
+_STRETCH = _stretch_kwargs()
+
+
 # Page configuration
 st.set_page_config(
     page_title="Dominance Analysis",
@@ -253,7 +266,7 @@ def main():
     # Data preview
     with st.expander("Data Preview", expanded=False):
         st.write(f"**Shape:** {df.shape[0]} rows × {df.shape[1]} columns")
-        st.dataframe(df.head(10), use_container_width=True)
+        st.dataframe(df.head(10), **_STRETCH)
         st.write(f"**Data Types:**\n{df.dtypes.to_string()}")
 
     # Configuration options
@@ -307,7 +320,7 @@ def main():
     )
 
     # Run button
-    if st.sidebar.button("Run Analysis", type="primary", use_container_width=True):
+    if st.sidebar.button("Run Analysis", type="primary", **_STRETCH):
         # Validate data
         if not validate_data(df, target):
             return
@@ -380,7 +393,7 @@ def main():
 
             with col1:
                 fig_bar = create_bar_chart(stats, top_k)
-                st.plotly_chart(fig_bar, use_container_width=True)
+                st.plotly_chart(fig_bar, **_STRETCH)
 
             with col2:
                 st.write("### Legend")
@@ -417,7 +430,7 @@ def main():
 
             st.dataframe(
                 filtered_stats,
-                use_container_width=True,
+                **_STRETCH,
                 height=400
             )
 
@@ -426,7 +439,7 @@ def main():
             st.write("Correlation matrix of all numeric features")
 
             fig_heatmap = create_correlation_heatmap(df)
-            st.plotly_chart(fig_heatmap, use_container_width=True)
+            st.plotly_chart(fig_heatmap, **_STRETCH)
 
         with tab4:
             st.subheader("Download Results")
@@ -441,7 +454,7 @@ def main():
                 data=csv_data,
                 file_name="dominance_analysis_results.csv",
                 mime="text/csv",
-                use_container_width=True
+                **_STRETCH
             )
 
             # Excel download (if openpyxl available)
@@ -458,7 +471,7 @@ def main():
                     data=excel_buffer,
                     file_name="dominance_analysis_results.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    use_container_width=True
+                    **_STRETCH
                 )
             except ImportError:
                 st.info("Install openpyxl for Excel export: pip install openpyxl")
