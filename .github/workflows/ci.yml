@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
@@ -30,7 +30,8 @@ jobs:
       - name: Lint with ruff
         run: ruff check dominance_analysis/dominance_analysis/dominance_v2.py dominance_analysis/dominance_analysis/dominance_sklearn.py dominance_analysis/dominance_analysis/dominance_comparison.py dominance_analysis/dominance_analysis/dominance_cli.py dominance_analysis/dominance_analysis/streamlit_app.py dominance_analysis/dominance_analysis/__init__.py
 
-      - name: Smoke test (v2 default + v1 untouched + CLI)
+      - name: Smoke test (v2 default + CLI)
+        working-directory: /tmp
         run: |
           python - <<'PY'
           import numpy as np
@@ -82,7 +83,7 @@ jobs:
           dominance --help > /dev/null
 
   docs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
