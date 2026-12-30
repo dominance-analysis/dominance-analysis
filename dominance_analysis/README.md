@@ -159,7 +159,7 @@ $$R^2_{\text{Nagelkerke}} = \frac{1 - \left(\frac{L_{\text{null}}}{L_{\text{full
 
 **3. Cox & Snell Pseudo R²** — satisfies three of four criteria:
 
-$$R^2_{\text{Cox \& Snell}} = 1 - \left(\frac{L_{\text{null}}}{L_{\text{full}}}\right)^{2/N}$$
+$$R^2_{\text{Cox and Snell}} = 1 - \left(\frac{L_{\text{null}}}{L_{\text{full}}}\right)^{2/N}$$
 
 **4. Estrella Pseudo R²** — satisfies all four criteria:
 
